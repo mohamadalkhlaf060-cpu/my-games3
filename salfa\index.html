@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لعبة برا السالفة</title>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0709;--card:rgba(255,255,255,.06);--tx:#f1f2fa;--mut:#9094b0;--ac:#e0213f;--ac-glow:rgba(224,33,63,.35);--ln:rgba(255,255,255,.12);--on:#fff;--r:24px;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f3f4fa;--card:rgba(255,255,255,.75);--tx:#14162b;--mut:#6b6f8a;--ac:#d81e3a;--ac-glow:rgba(216,30,58,.25);--ln:rgba(20,22,43,.12);color-scheme:light}}
+:root[data-theme="light"]{--bg:#f3f4fa;--card:rgba(255,255,255,.75);--tx:#14162b;--mut:#6b6f8a;--ac:#d81e3a;--ac-glow:rgba(216,30,58,.25);--ln:rgba(20,22,43,.12);color-scheme:light}
+
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--tx);font-family:'Readex Pro',system-ui,sans-serif;background-color:var(--bg);
+background-image:radial-gradient(60% 45% at 50% -5%,rgba(255,200,120,.15),transparent 70%),repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 2px,transparent 2px 14px),linear-gradient(180deg,var(--bg),#140a10 85%);background-attachment:fixed;font-size:16px;line-height:1.6}
+
+#app{max-width:480px;margin:0 auto;padding:68px 18px 48px}
+#app.in{animation:in .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+
+h1{font-size:46px;font-weight:900;margin:0 0 4px;letter-spacing:-.03em;text-shadow:0 0 35px var(--ac-glow)}
+h2{font-size:28px;font-weight:700;margin:6px 0}
+.sub{color:var(--mut);font-size:15px;margin:4px 0 18px}
+.lead{font-size:20px;margin:16px 0 24px}
+
+input[type=text]{width:100%;padding:14px 18px;border:1px solid var(--ln);border-radius:16px;background:var(--card);color:var(--tx);font:inherit;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+button{font:inherit;cursor:pointer;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:16px;padding:12px 18px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);transition:transform .15s,border-color .2s,box-shadow .2s}
+button:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+
+.main{width:100%;background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:700;padding:16px;margin-top:20px;font-size:19px;border-radius:18px;box-shadow:0 12px 32px -10px var(--ac-glow)}
+.ghost{background:none;color:var(--mut);border-color:transparent}
+.row{display:flex;gap:8px}
+.row2{display:flex;justify-content:space-between;align-items:center;padding:10px 0}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:var(--r);padding:14px 20px;margin-top:14px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+
+.list{list-style:none;padding:0;margin:12px 0}
+.list li{display:flex;align-items:center;background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:8px 12px;margin-bottom:8px;gap:12px}
+.av{width:38px;height:38px;border-radius:50%;display:inline-grid;place-items:center;background:linear-gradient(135deg,var(--ac),#6366f1);color:#fff;font-weight:700;flex:none}
+.nm{flex:1;font-weight:600}
+
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}
+.cat-btn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 10px;text-align:center;font-size:15px;font-weight:600;border-radius:18px}
+.cat-btn .ic{font-size:28px}
+.cat-btn.sel{border-color:var(--ac);background:rgba(224,33,63,.15);box-shadow:0 0 20px -4px var(--ac-glow)}
+
+.pick{list-style:none;padding:0;margin:12px 0}
+.pick li{margin-bottom:10px}
+.pick button{width:100%;display:flex;align-items:center;gap:12px;text-align:start;padding:14px 18px;font-size:18px;font-weight:600}
+.pick button:hover{border-color:var(--ac)}
+
+.role-card{text-align:center;padding:36px 20px;border-radius:28px;border:2px solid var(--ln);background:var(--card);margin:16px 0;box-shadow:0 18px 40px -15px rgba(0,0,0,.4)}
+.role-card .ic{font-size:72px;display:block;margin-bottom:12px}
+.role-card.out{border-color:var(--ac);box-shadow:0 0 60px -10px var(--ac-glow)}
+.role-card b{font-size:32px;display:block;margin-bottom:8px}
+
+.err{color:var(--ac);min-height:1.6em;margin:8px 0 0;font-weight:600}
+.sq{width:36px;height:36px;padding:0;border-radius:50%;display:inline-grid;place-items:center}
+.badge{display:inline-block;padding:4px 12px;border-radius:99px;background:rgba(224,33,63,.15);color:var(--ac);font-weight:700;font-size:14px;margin-bottom:10px}
+
+#lng{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);inset-inline-end:14px;height:42px;padding:0 12px;border-radius:21px;z-index:5;background:var(--card);color:var(--tx);border:1px solid var(--ln);font:inherit;font-size:14px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+#lng option{color:#111}
+#hlp{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);inset-inline-end:114px;width:42px;height:42px;padding:0;border-radius:50%;z-index:5;background:var(--card);font-size:18px}
+#hm{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center}
+#hm[hidden]{display:none}
+.sheet{width:100%;max-width:480px;max-height:86vh;overflow:auto;background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:28px 28px 0 0;padding:24px 22px calc(28px + env(safe-area-inset-bottom,0px))}
+</style>
+</head>
+<body>
+
+<select id="lng" aria-label="Language" onchange="setLang(this.value)">
+  <option value="ar">العربية</option>
+  <option value="nl">Nederlands</option>
+  <option value="en">English</option>
+</select>
+<button id="hlp" aria-label="التعليمات" onclick="document.getElementById('hm').hidden=false">📖</button>
+<a href="../" style="position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);inset-inline-start:14px;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;z-index:5;background:var(--card);text-decoration:none;font-size:20px;border:1px solid var(--ln)">↩️</a>
+
+<div id="hm" hidden onclick="if(event.target===this)this.hidden=true">
+  <div class="sheet">
+    <div class="row2"><h2>التعليمات</h2><button class="ghost" onclick="document.getElementById('hm').hidden=true">✕</button></div>
+    <div id="hb"></div>
+  </div>
+</div>
+
+<main id="app"></main>
+
+<script>
+/* قائمة التصنيفات والكلمات */
+const CATEGORIES = [
+  {
+    id: 'space', icon: '🚀',
+    name: { ar: 'الفضاء والكون', en: 'Space & Universe', nl: 'Ruimte & Heelal' },
+    words: [
+      { ar: 'المريخ', en: 'Mars', nl: 'Mars' },
+      { ar: 'القمر', en: 'Moon', nl: 'Maan' },
+      { ar: 'الشمس', en: 'Sun', nl: 'Zon' },
+      { ar: 'محطة الفضاء الدولية', en: 'Space Station', nl: 'Ruimtestation' },
+      { ar: 'الثقب الأسود', en: 'Black Hole', nl: 'Zwart gat' },
+      { ar: 'كوكب زحل', en: 'Saturn', nl: 'Saturnus' },
+      { ar: 'رائد فضاء', en: 'Astronaut', nl: 'Astronaut' },
+      { ar: 'تلسكوب', en: 'Telescope', nl: 'Telescoop' },
+      { ar: 'مجرة درب التبانة', en: 'Milky Way', nl: 'Melkweg' },
+      { ar: 'الشهاب', en: 'Meteor', nl: 'Meteoor' },
+      { ar: 'كوكب المشترى', en: 'Jupiter', nl: 'Jupiter' },
+      { ar: 'المركبة الفضائية', en: 'Spaceship', nl: 'Ruimteschip' }
+    ]
+  },
+  {
+    id: 'cities', icon: '🏙️',
+    name: { ar: 'المدن والعواصم', en: 'Cities & Capitals', nl: 'Steden & Hoofdsteden' },
+    words: [
+      { ar: 'مكة المكرمة', en: 'Makkah', nl: 'Mekka' },
+      { ar: 'الرياض', en: 'Riyadh', nl: 'Riyadh' },
+      { ar: 'دبي', en: 'Dubai', nl: 'Dubai' },
+      { ar: 'القاهرة', en: 'Cairo', nl: 'Caïro' },
+      { ar: 'باريس', en: 'Paris', nl: 'Parijs' },
+      { ar: 'لندن', en: 'London', nl: 'Londen' },
+      { ar: 'نيويورك', en: 'New York', nl: 'New York' },
+      { ar: 'طوكيو', en: 'Tokyo', nl: 'Tokio' },
+      { ar: 'إسطنبول', en: 'Istanbul', nl: 'Istanboel' },
+      { ar: 'القدس', en: 'Jerusalem', nl: 'Jeruzalem' },
+      { ar: 'روما', en: 'Rome', nl: 'Rome' },
+      { ar: 'أمستردام', en: 'Amsterdam', nl: 'Amsterdam' }
+    ]
+  },
+  {
+    id: 'food', icon: '🍕',
+    name: { ar: 'الأطعمة والوجبات', en: 'Foods & Meals', nl: 'Eten & Maaltijden' },
+    words: [
+      { ar: 'شاورما', en: 'Shawarma', nl: 'Shoarma' },
+      { ar: 'كبسة', en: 'Kabsa', nl: 'Kabsa' },
+      { ar: 'بيتزا', en: 'Pizza', nl: 'Pizza' },
+      { ar: 'برجر', en: 'Burger', nl: 'Burger' },
+      { ar: 'سوشي', en: 'Sushi', nl: 'Sushi' },
+      { ar: 'فلافل', en: 'Falafel', nl: 'Falafel' },
+      { ar: 'كشري', en: 'Koshary', nl: 'Koshary' },
+      { ar: 'منسف', en: 'Mansaf', nl: 'Mansaf' },
+      { ar: 'ورق عنب', en: 'Stuffed Vine Leaves', nl: 'Gevulde druivenbladeren' },
+      { ar: 'باستا', en: 'Pasta', nl: 'Pasta' },
+      { ar: 'دونات', en: 'Donuts', nl: 'Donuts' },
+      { ar: 'آيس كريم', en: 'Ice Cream', nl: 'IJs' }
+    ]
+  },
+  {
+    id: 'animals', icon: '🦁',
+    name: { ar: 'الحيوانات', en: 'Animals', nl: 'Dieren' },
+    words: [
+      { ar: 'أسد', en: 'Lion', nl: 'Leeuw' },
+      { ar: 'نمر', en: 'Tiger', nl: 'Tijger' },
+      { ar: 'زرافة', en: 'Giraffe', nl: 'Giraf' },
+      { ar: 'فيل', en: 'Elephant', nl: 'Olifant' },
+      { ar: 'دلفين', en: 'Dolphin', nl: 'Dolfijn' },
+      { ar: 'بطريق', en: 'Penguin', nl: 'Pinguïn' },
+      { ar: 'قرش', en: 'Shark', nl: 'Haai' },
+      { ar: 'كوالا', en: 'Koala', nl: 'Koala' },
+      { ar: 'كانغر', en: 'Kangaroo', nl: 'Kangoeroe' },
+      { ar: 'ثعلب', en: 'Fox', nl: 'Vos' },
+      { ar: 'خفاش', en: 'Bat', nl: 'Vleermuis' },
+      { ar: 'صقر', en: 'Falcon', nl: 'Valk' }
+    ]
+  },
+  {
+    id: 'professions', icon: '👨‍⚕️',
+    name: { ar: 'المهن والوظائف', en: 'Professions', nl: 'Beroepen' },
+    words: [
+      { ar: 'طبيب', en: 'Doctor', nl: 'Dokter' },
+      { ar: 'مهندس', en: 'Engineer', nl: 'Ingenieur' },
+      { ar: 'طيار', en: 'Pilot', nl: 'Piloot' },
+      { ar: 'طباخ', en: 'Chef', nl: 'Chef-kok' },
+      { ar: 'شرطي', en: 'Police Officer', nl: 'Politieagent' },
+      { ar: 'محامي', en: 'Lawyer', nl: 'Advocaat' },
+      { ar: 'معلم', en: 'Teacher', nl: 'Leraar' },
+      { ar: 'مصور', en: 'Photographer', nl: 'Fotograaf' },
+      { ar: 'رسام', en: 'Artist', nl: 'Kunstenaar' },
+      { ar: 'مزارع', en: 'Farmer', nl: 'Boer' },
+      { ar: 'رائد فضاء', en: 'Astronaut', nl: 'Astronaut' },
+      { ar: 'إطفائي', en: 'Firefighter', nl: 'Brandweerman' }
+    ]
+  },
+  {
+    id: 'objects', icon: '📱',
+    name: { ar: 'الأشياء والأدوات', en: 'Objects & Tools', nl: 'Voorwerpen & Gereedschap' },
+    words: [
+      { ar: 'هاتف ذكي', en: 'Smartphone', nl: 'Smartphone' },
+      { ar: 'ساعة يد', en: 'Watch', nl: 'Horloge' },
+      { ar: 'كمبيوتر محمول', en: 'Laptop', nl: 'Laptop' },
+      { ar: 'نظارة شمسية', en: 'Sunglasses', nl: 'Zonnebril' },
+      { ar: 'مظلة', en: 'Umbrella', nl: 'Paraplu' },
+      { ar: 'كاميرا', en: 'Camera', nl: 'Camera' },
+      { ar: 'سماعات', en: 'Headphones', nl: 'Koptelefoon' },
+      { ar: 'بوصلة', en: 'Compass', nl: 'Kompas' },
+      { ar: 'حقيبة ظهر', en: 'Backpack', nl: 'Rugzak' },
+      { ar: 'مفتاح', en: 'Key', nl: 'Sleutel' },
+      { ar: 'مصباح يدوي', en: 'Flashlight', nl: 'Zaklamp' },
+      { ar: 'قلم حبر', en: 'Pen', nl: 'Pen' }
+    ]
+  },
+  {
+    id: 'transport', icon: '✈️',
+    name: { ar: 'وسائل النقل', en: 'Transport', nl: 'Vervoer' },
+    words: [
+      { ar: 'طائرة', en: 'Airplane', nl: 'Vliegtuig' },
+      { ar: 'قطار', en: 'Train', nl: 'Trein' },
+      { ar: 'سفينة', en: 'Ship', nl: 'Schip' },
+      { ar: 'دراجة هوائية', en: 'Bicycle', nl: 'Fiets' },
+      { ar: 'غواصة', en: 'Submarine', nl: 'Duikboot' },
+      { ar: 'حافلة', en: 'Bus', nl: 'Bus' },
+      { ar: 'منطاد', en: 'Hot Air Balloon', nl: 'Luchtballon' },
+      { ar: 'مروحية', en: 'Helicopter', nl: 'Helikopter' },
+      { ar: 'سكوتر', en: 'Scooter', nl: 'Scooter' },
+      { ar: 'سيارة سباق', en: 'Race Car', nl: 'Raceauto' }
+    ]
+  },
+  {
+    id: 'sports', icon: '⚽',
+    name: { ar: 'الرياضة', en: 'Sports', nl: 'Sporten' },
+    words: [
+      { ar: 'كرة القدم', en: 'Football (Soccer)', nl: 'Voetbal' },
+      { ar: 'كرة السلة', en: 'Basketball', nl: 'Basketbal' },
+      { ar: 'السباحة', en: 'Swimming', nl: 'Zwemmen' },
+      { ar: 'التنس', en: 'Tennis', nl: 'Tennis' },
+      { ar: 'الملاكمة', en: 'Boxing', nl: 'Boksen' },
+      { ar: 'الرماية', en: 'Archery', nl: 'Boogschieten' },
+      { ar: 'سباق السيارات', en: 'Car Racing', nl: 'Autoraces' },
+      { ar: 'ركوب الخيل', en: 'Horse Riding', nl: 'Paardrijden' },
+      { ar: 'الشطرنج', en: 'Chess', nl: 'Schaken' },
+      { ar: 'كرة الطائرة', en: 'Volleyball', nl: 'Volleybal' }
+    ]
+  }
+];
+
+let L = 'ar';
+try { L = localStorage.getItem('salfa-lang') || localStorage.getItem('games-lang') || 'ar'; } catch(e){}
+
+const TXT = {
+  ar: {
+    title: 'لعبة برا السالفة',
+    sub: 'مين برا السالفة؟ لعبة التخمين والخداع على جوال واحد.',
+    playerPlaceholder: 'اسم اللاعب',
+    add: 'إضافة',
+    minPlayersErr: 'تحتاج 3 لاعبين على الأقل.',
+    catLabel: 'اختر التصنيف:',
+    randomCat: 'عشوائي',
+    outCount: 'عدد الأشخاص برا السالفة',
+    start: 'ابدأ اللعبة',
+    passPhone: 'مرّر الجوال إلى',
+    noOneElse: 'لا ينظر أحد غيره إلى الشاشة.',
+    revealBtn: 'اعرف دورك',
+    roleTitle: 'دورك يا',
+    inside: 'أنت جوا السالفة!',
+    theWord: 'الكلمة هي:',
+    categoryIs: 'التصنيف:',
+    outside: 'أنت برا السالفة! 🤫',
+    outsideTip: 'حاول تتظاهر أنك عارف الموضوع وما تنكشف!',
+    hidePass: 'أخفِ ومرّر للتالي',
+    startTalk: 'ابدأ الأسئلة والنقاش',
+    talkTitle: 'وقت الأسئلة والنقاش! 💬',
+    talkSub: 'اسألوا بعضكم أسئلة ذكية عن السالفة بدون ما توضحوا الكلمة، عشان تكشفوا اللي برا السالفة!',
+    startVoteBtn: 'الانتقال إلى التصويت',
+    voteTitle: 'من تعتقدون أنه برا السالفة؟ 🗳️',
+    voteSub: 'اختر اللاعب الذي اتفق الجميع على اتهامه:',
+    impostorCaughtTitle: 'كفشتوه! 🎯',
+    impostorCaughtSub: 'كان برا السالفة بالفعل!',
+    impostorGuessHeader: 'الآن فرصة [NAME] لتخمين الكلمة السرية من بين هذه الخيارات:',
+    guessBtn: 'تخمين',
+    impostorWonGuess: '🔥 خمنها صح وفاز في اللحظة الأخيرة!',
+    impostorLostGuess: '❌ تخمين خاطئ! فاز باقي اللاعبين!',
+    innocentVotedTitle: 'ظلمتوه! 😱',
+    innocentVotedSub: 'كان جوا السالفة ويبقى مع الجماهير!',
+    impostorWonDirect: '🏆 فاز [NAMES] لأنه ما انكبش!',
+    secretWordWas: 'الكلمة السرية كانت:',
+    newGame: 'لعبة جديدة',
+    instructions: 'التعليمات',
+    instBody: `<p class="sub">كيف تلعب برا السالفة؟</p>
+    <p>1. يُعطى جميع اللاعبين نفس الكلمة السرية، ما عدا شخص واحد يكون <b>"برا السالفة"</b>.</p>
+    <p>2. يمرر الجوال بين اللاعبين ليعرف كل شخص دوره.</p>
+    <p>3. يبدأ اللاعبون بالتناوب بطرح أسئلة ذكية على بعضهم عن الموضوع دون كشف الكلمة صراحة.</p>
+    <p>4. الشخص اللي برا السالفة يحاول يتصنع أنه يعرف الكلمة ويندمج في الكلام.</p>
+    <p>5. بعد النقاش، يصوت الجميع على الشخص المشتبه به. إذا تم كشفه، يُعطى فرصة أخيرة لتخمين الكلمة من خيارات متعددة للفوز!</p>`
+  },
+  en: {
+    title: 'Out of the Loop',
+    sub: 'Who is out of the loop? The guessing and bluffing game on one phone.',
+    playerPlaceholder: 'Player name',
+    add: 'Add',
+    minPlayersErr: 'You need at least 3 players.',
+    catLabel: 'Select Category:',
+    randomCat: 'Random',
+    outCount: 'Out of the loop count',
+    start: 'Start Game',
+    passPhone: 'Pass the phone to',
+    noOneElse: 'No one else may look at the screen.',
+    revealBtn: 'Reveal your role',
+    roleTitle: 'Your role,',
+    inside: 'You are IN the loop!',
+    theWord: 'The word is:',
+    categoryIs: 'Category:',
+    outside: 'You are OUT of the loop! 🤫',
+    outsideTip: 'Try to blend in and pretend you know what everyone is talking about!',
+    hidePass: 'Hide and pass on',
+    startTalk: 'Start Q&A & Discussion',
+    talkTitle: 'Time for Questions & Discussion! 💬',
+    talkSub: 'Ask clever questions about the word without giving it away, to catch who is out of the loop!',
+    startVoteBtn: 'Proceed to Voting',
+    voteTitle: 'Who is Out of the Loop? 🗳️',
+    voteSub: 'Select the player accused by the group:',
+    impostorCaughtTitle: 'Caught! 🎯',
+    impostorCaughtSub: 'was indeed OUT of the loop!',
+    impostorGuessHeader: 'Now [NAME] has one chance to guess the secret word:',
+    guessBtn: 'Guess',
+    impostorWonGuess: '🔥 Guessed correctly and stole the victory!',
+    impostorLostGuess: '❌ Wrong guess! The rest of the group wins!',
+    innocentVotedTitle: 'Wrong person! 😱',
+    innocentVotedSub: 'was IN the loop!',
+    impostorWonDirect: '🏆 [NAMES] won because they fooled everyone!',
+    secretWordWas: 'The secret word was:',
+    newGame: 'New Game',
+    instructions: 'Instructions',
+    instBody: `<p class="sub">How to play Out of the Loop?</p>
+    <p>1. All players get the exact same secret word, except one player who is <b>"Out of the Loop"</b>.</p>
+    <p>2. Pass the phone around so everyone sees their role secretly.</p>
+    <p>3. Take turns asking each other subtle questions about the secret word.</p>
+    <p>4. The outsider must try to blend in and pretend they know the secret word.</p>
+    <p>5. Vote on who you suspect! If caught, the outsider gets a final chance to guess the word from multiple choices to win!</p>`
+  },
+  nl: {
+    title: 'De Salfa (Uit de boot)',
+    sub: 'Wie zit er buiten het verhaal? Het bluf- en raadspel op één telefoon.',
+    playerPlaceholder: 'Naam van speler',
+    add: 'Toevoegen',
+    minPlayersErr: 'Je hebt minstens 3 spelers nodig.',
+    catLabel: 'Kies categorie:',
+    randomCat: 'Willekeurig',
+    outCount: 'Aantal buiten het verhaal',
+    start: 'Start spel',
+    passPhone: 'Geef de telefoon aan',
+    noOneElse: 'Niemand anders mag naar het scherm kijken.',
+    revealBtn: 'Bekijk je rol',
+    roleTitle: 'Jouw rol,',
+    inside: 'Jij zit IN het verhaal!',
+    theWord: 'Het woord is:',
+    categoryIs: 'Categorie:',
+    outside: 'Jij zit BUITEN het verhaal! 🤫',
+    outsideTip: 'Doe alsof je weet waar het over gaat en verraad jezelf niet!',
+    hidePass: 'Verberg en geef door',
+    startTalk: 'Begin vragen & discussie',
+    talkTitle: 'Tijd voor vragen & discussie! 💬',
+    talkSub: 'Stel slimmme vragen over het geheim zonder het woord te verklappen, om de buitenstaander te ontmaskeren!',
+    startVoteBtn: 'Ga naar stemmen',
+    voteTitle: 'Wie zit er buiten het verhaal? 🗳️',
+    voteSub: 'Kies de speler die door de groep is beschuldigd:',
+    impostorCaughtTitle: 'Betrapt! 🎯',
+    impostorCaughtSub: 'zat inderdaad buiten het verhaal!',
+    impostorGuessHeader: 'Nu krijgt [NAME] één kans om het geheime woord te raden:',
+    guessBtn: 'Raden',
+    impostorWonGuess: '🔥 Juist geraden en de overwinning gestolen!',
+    impostorLostGuess: '❌ Fout geraden! De rest van de groep wint!',
+    innocentVotedTitle: 'Verkeerde persoon! 😱',
+    innocentVotedSub: 'zat gewoon in het verhaal!',
+    impostorWonDirect: '🏆 [NAMES] wint omdat ze iedereen voor de gek hielden!',
+    secretWordWas: 'Het geheime woord was:',
+    newGame: 'Nieuw spel',
+    instructions: 'Instructies',
+    instBody: `<p class="sub">Hoe speel je dit spel?</p>
+    <p>1. Alle spelers krijgen hetzelfde geheime woord, behalve één speler die <b>"buiten het verhaal"</b> zit.</p>
+    <p>2. Geef de telefoon rond zodat iedereen geheim de rol bekijkt.</p>
+    <p>3. Stel elkaar om de beurt subtiele vragen over het geheime woord.</p>
+    <p>4. De buitenstaander moet proberen mee te praten alsof die het woord kent.</p>
+    <p>5. Stem op de verdachte! Als die wordt betرابت، krijgt de buitenstaander een laatste kans om het woord te raden uit keuzes!</p>`
+  }
+};
+
+let S = {
+  names: [],
+  selectedCat: 'random',
+  outCount: 1
+};
+
+let G = {
+  players: [], // { name, isOut }
+  categoryObj: null,
+  secretWordObj: null,
+  options: []
+};
+
+const app = document.getElementById('app');
+const esc = t => String(t).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function setLang(v){
+  L = v;
+  try{ localStorage.setItem('salfa-lang', v); localStorage.setItem('games-lang', v); }catch(e){}
+  applyLang();
+  setup();
+}
+
+function applyLang(){
+  document.documentElement.lang = L;
+  document.documentElement.dir = (L === 'ar') ? 'rtl' : 'ltr';
+  document.title = TXT[L].title;
+  document.getElementById('lng').value = L;
+  document.getElementById('hb').innerHTML = TXT[L].instBody;
+  document.querySelector('#hm h2').textContent = TXT[L].instructions;
+}
+
+function view(html){
+  app.innerHTML = html;
+  app.classList.remove('in');
+  void app.offsetWidth;
+  app.classList.add('in');
+  window.scrollTo(0,0);
+}
+
+function setup(){
+  const T = TXT[L];
+  let catBtns = `<button class="cat-btn ${S.selectedCat==='random'?'sel':''}" onclick="selectCat('random')"><span class="ic">🎲</span>${T.randomCat}</button>`;
+  CATEGORIES.forEach(c => {
+    catBtns += `<button class="cat-btn ${S.selectedCat===c.id?'sel':''}" onclick="selectCat('${c.id}')"><span class="ic">${c.icon}</span>${esc(c.name[L])}</button>`;
+  });
+
+  view(`
+    <h1>${T.title}</h1>
+    <p class="sub">${T.sub}</p>
+
+    <div class="row">
+      <input type="text" id="nm" placeholder="${T.playerPlaceholder}" onkeydown="if(event.key==='Enter')addPlayer()">
+      <button onclick="addPlayer()">${T.add}</button>
+    </div>
+
+    <ul class="list">
+      ${S.names.map((x,k)=>`
+        <li>
+          <span class="av">${esc(x[0])}</span>
+          <span class="nm">${esc(x)}</span>
+          <button class="ghost" onclick="delPlayer(${k})" aria-label="Delete">✕</button>
+        </li>
+      `).join('')}
+    </ul>
+
+    <div class="card">
+      <span class="sub" style="display:block;margin-bottom:6px;font-weight:600">${T.catLabel}</span>
+      <div class="cats">${catBtns}</div>
+    </div>
+
+    <div class="card">
+      <div class="row2">
+        <span>${T.outCount}</span>
+        <span>
+          <button class="sq" onclick="changeOutCount(-1)">−</button>
+          <b style="margin:0 8px">${S.outCount}</b>
+          <button class="sq" onclick="changeOutCount(1)">+</button>
+        </span>
+      </div>
+    </div>
+
+    <p class="err" id="err"></p>
+    <button class="main" onclick="startGame()">${T.start} (${S.names.length})</button>
+  `);
+}
+
+function addPlayer(){
+  const input = document.getElementById('nm');
+  const v = input.value.trim();
+  if(!v) return;
+  S.names.push(v);
+  setup();
+  document.getElementById('nm').focus();
+}
+
+function delPlayer(k){
+  S.names.splice(k, 1);
+  if(S.outCount >= S.names.length) S.outCount = Math.max(1, S.names.length - 1);
+  setup();
+}
+
+function selectCat(id){
+  S.selectedCat = id;
+  setup();
+}
+
+function changeOutCount(delta){
+  const maxOut = Math.max(1, S.names.length - 2);
+  S.outCount = Math.max(1, Math.min(maxOut, S.outCount + delta));
+  setup();
+}
+
+function startGame(){
+  const T = TXT[L];
+  const errEl = document.getElementById('err');
+  if(S.names.length < 3){
+    errEl.textContent = T.minPlayersErr;
+    return;
+  }
+
+  // Choose Category
+  let catObj;
+  if(S.selectedCat === 'random'){
+    catObj = CATEGORIES[Math.floor(Math.random() * CATEGORIES.length)];
+  } else {
+    catObj = CATEGORIES.find(c => c.id === S.selectedCat) || CATEGORIES[0];
+  }
+
+  // Choose Word
+  const secretWordObj = catObj.words[Math.floor(Math.random() * catObj.words.length)];
+
+  // Choose Impostors
+  const indices = S.names.map((_, i) => i);
+  // Shuffle
+  for(let i = indices.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [indices[i], indices[j]] = [indices[j], indices[i]];
+  }
+
+  const outIndices = new Set(indices.slice(0, S.outCount));
+
+  G.players = S.names.map((name, idx) => ({
+    name,
+    isOut: outIndices.has(idx)
+  }));
+
+  G.categoryObj = catObj;
+  G.secretWordObj = secretWordObj;
+
+  // Generate 4 guess options including the correct one
+  const otherWords = catObj.words.filter(w => w[L] !== secretWordObj[L]);
+  // Shuffle other words
+  for(let i = otherWords.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [otherWords[i], otherWords[j]] = [otherWords[j], otherWords[i]];
+  }
+  const opts = [secretWordObj, ...otherWords.slice(0, 3)];
+  // Shuffle options
+  for(let i = opts.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [opts[i], opts[j]] = [opts[j], opts[i]];
+  }
+  G.options = opts;
+
+  revealRole(0, false);
+}
+
+function revealRole(k, show){
+  const T = TXT[L];
+  if(k >= G.players.length){
+    startTalkPhase();
+    return;
+  }
+
+  const p = G.players[k];
+
+  if(!show){
+    view(`
+      <p class="sub">${T.passPhone}</p>
+      <h2>${esc(p.name)}</h2>
+      <p class="sub">${T.noOneElse}</p>
+      <button class="main" onclick="revealRole(${k}, true)">${T.revealBtn}</button>
+    `);
+    return;
+  }
+
+  if(p.isOut){
+    view(`
+      <p class="sub">${T.roleTitle} ${esc(p.name)}</p>
+      <div class="role-card out">
+        <span class="ic">🤫</span>
+        <b>${T.outside}</b>
+        <p class="sub" style="margin:12px 0 0">${T.outsideTip}</p>
+        <span class="badge" style="margin-top:14px">${T.categoryIs} ${esc(G.categoryObj.icon)} ${esc(G.categoryObj.name[L])}</span>
+      </div>
+      <button class="main" onclick="revealRole(${k+1}, false)">${k+1 < G.players.length ? T.hidePass : T.startTalk}</button>
+    `);
+  } else {
+    view(`
+      <p class="sub">${T.roleTitle} ${esc(p.name)}</p>
+      <div class="role-card">
+        <span class="badge">${T.categoryIs} ${esc(G.categoryObj.icon)} ${esc(G.categoryObj.name[L])}</span>
+        <span class="sub" style="display:block;margin-top:4px">${T.theWord}</span>
+        <b style="color:var(--ac);font-size:36px;margin:8px 0">${esc(G.secretWordObj[L])}</b>
+        <p class="sub" style="margin:4px 0 0">${T.inside}</p>
+      </div>
+      <button class="main" onclick="revealRole(${k+1}, false)">${k+1 < G.players.length ? T.hidePass : T.startTalk}</button>
+    `);
+  }
+}
+
+function startTalkPhase(){
+  const T = TXT[L];
+  view(`
+    <h2>${T.talkTitle}</h2>
+    <p class="lead">${T.talkSub}</p>
+    <div class="card" style="text-align:center;padding:24px 18px;margin-bottom:24px">
+      <span class="ic" style="font-size:48px">${G.categoryObj.icon}</span>
+      <b style="font-size:22px;display:block;margin-top:8px">${esc(G.categoryObj.name[L])}</b>
+    </div>
+    <button class="main" onclick="startVotingPhase()">${T.startVoteBtn}</button>
+  `);
+}
+
+function startVotingPhase(){
+  const T = TXT[L];
+  view(`
+    <h2>${T.voteTitle}</h2>
+    <p class="sub">${T.voteSub}</p>
+    <ul class="pick">
+      ${G.players.map((p, k) => `
+        <li>
+          <button onclick="submitVote(${k})">
+            <span class="av">${esc(p.name[0])}</span>
+            <span>${esc(p.name)}</span>
+          </button>
+        </li>
+      `).join('')}
+    </ul>
+  `);
+}
+
+function submitVote(votedIndex){
+  const T = TXT[L];
+  const votedPlayer = G.players[votedIndex];
+
+  if(votedPlayer.isOut){
+    // Impostor caught! Give them a guess opportunity
+    showGuessScreen(votedPlayer);
+  } else {
+    // Innocent voted out! Impostor wins directly!
+    const outNames = G.players.filter(p => p.isOut).map(p => p.name).join(', ');
+    view(`
+      <h2>${T.innocentVotedTitle}</h2>
+      <p class="lead">${T.innocentVotedSub.replace('[NAME]', esc(votedPlayer.name))}</p>
+      <div class="role-card out" style="margin-bottom:24px">
+        <span class="ic">🏆</span>
+        <b style="font-size:24px">${T.impostorWonDirect.replace('[NAMES]', esc(outNames))}</b>
+        <p class="sub" style="margin-top:12px">${T.secretWordWas} <b>${esc(G.secretWordObj[L])}</b></p>
+      </div>
+      <button class="main" onclick="setup()">${T.newGame}</button>
+    `);
+  }
+}
+
+function showGuessScreen(impostorPlayer){
+  const T = TXT[L];
+  view(`
+    <h2>${T.impostorCaughtTitle}</h2>
+    <p class="sub"><b>${esc(impostorPlayer.name)}</b> ${T.impostorCaughtSub}</p>
+    <p class="lead" style="font-size:18px">${T.impostorGuessHeader.replace('[NAME]', esc(impostorPlayer.name))}</p>
+
+    <div class="pick">
+      ${G.options.map(opt => `
+        <li>
+          <button onclick="makeGuess('${esc(opt[L])}')">
+            <span>🔹 ${esc(opt[L])}</span>
+          </button>
+        </li>
+      `).join('')}
+    </div>
+  `);
+}
+
+function makeGuess(guessedWord){
+  const T = TXT[L];
+  const isCorrect = guessedWord === G.secretWordObj[L];
+
+  view(`
+    <h2>${isCorrect ? '🎉 ' + T.impostorWonGuess : '👏 ' + T.impostorLostGuess}</h2>
+    <div class="card" style="text-align:center;padding:28px 18px;margin:24px 0">
+      <span class="sub" style="display:block">${T.secretWordWas}</span>
+      <b style="font-size:32px;color:var(--ac);display:block;margin-top:6px">${esc(G.secretWordObj[L])}</b>
+    </div>
+    <button class="main" onclick="setup()">${T.newGame}</button>
+  `);
+}
+
+applyLang();
+setup();
+</script>
+</body>
+</html>
